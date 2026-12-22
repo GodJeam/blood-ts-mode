@@ -1,0 +1,79 @@
+namespace sample
+
+/// A line item in an order.
+@derive(Eq, Show)
+pub struct Line {
+    pub sku: str
+    pub qty: u64 = 1
+}
+
+@derive(Copy, Eq)
+pub enum Status {
+    Open
+    Paid { at: u64 }
+}
+
+const DEFAULT_PRICE: u64 = 10
+
+pub service Greeter default Greeter.Plain {
+    fn greet(name: str) -> str
+}
+
+pub layer Greeter.Plain: Greeter {
+    fn greet(name: str) -> str {
+        "hi $name (${name.len()}) $$ok\n"
+    }
+}
+
+pub bundle Quiet = { std.sys.Clock.Fixed, Greeter.Plain }
+
+/// Compute total price for a line item.
+pub fn Line.total(l: Line) -> u64 {
+    l.qty * DEFAULT_PRICE
+}
+
+pub fn describe(s: Status) -> str {
+    match s {
+        .Open => "open"
+        .Paid { at } => "paid at $at"
+    }
+}
+
+pub fn parse_positive(text: str) -> u64
+    fails { std.Malformed }
+{
+    let n = std.num.parse_u64(text) catch {
+        std.Malformed { at } => fail std.Malformed { at }
+        std.Overflow { .. } => fail std.Malformed { at: 0 }
+    }
+    if n == 0 {
+        fail std.Malformed { at: 0 }
+    }
+    n
+}
+
+pub fn main() -> u8 needs { std.sys.Stdio, Greeter } {
+    let item = Line { sku: "book", qty: parse_positive("2") ?? 1 }
+    let summary = "${Greeter.greet("blood")}${describe(.Open)} = ${item.total()}\n"
+    std.sys.Stdio.write_out(summary) catch {
+        std.sys.IoError { .. } => return 1
+    }
+    0
+}
+
+test "line total and status" {
+    let item = Line { sku: "book", qty: 3 }
+    assert item.total() == 30
+    assert describe(.Open) == "open"
+    let raw = r#"no $interp here"#
+    let bytes = b"AB\x00"
+    let nl: u8 = '\n'
+    assert raw.len() > 0 && bytes.len() == 3 && nl == 10
+}
+
+test "greeter service works" {
+    provide { Quiet } {
+        let out = Greeter.greet("ada")
+        assert out.starts_with("hi ada (3)")
+    }
+}
