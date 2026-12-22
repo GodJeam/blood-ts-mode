@@ -3,6 +3,7 @@
 ;; Copyright (C) 2026 GodJeam
 
 ;; Author: GodJeam <giuliomapelli2004@gmail.com>
+;; Assisted-by: Antigravity:Gemini
 ;; Maintainer: GodJeam <giuliomapelli2004@gmail.com>
 ;; Created: 2026-12-22
 ;; Version: 0.1.0
