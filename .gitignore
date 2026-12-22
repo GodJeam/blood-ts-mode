@@ -1,0 +1,10 @@
+*.elc
+*.eln
+*-autoloads.el
+*-pkg.el
+.blood/
+.cache/
+*~
+\#*\#
+.\#*
+.DS_Store
