@@ -9,7 +9,7 @@ Tree-sitter major mode, Eglot LSP wiring, and toolchain workflow for the [Blood]
 
 | Component | Version / Revision |
 |---|---|
-| Blood toolchain | `v0.0.19` |
+| Blood toolchain | `v0.0.21` |
 | Tree-sitter grammar | [`anomalyco/tree-sitter-blood`](https://github.com/anomalyco/tree-sitter-blood) @ `53868306130c` (ABI 15) |
 | GNU Emacs | `29.1+` (tested on `30.2`, `libtree-sitter` ABI 15) |
 | External Elisp deps | **None** (uses built-in `treesit`, `eglot`, `project`, `compile`, `transient`) |
