@@ -282,6 +282,12 @@
           ;; Without .git or workspace.blood, resolves to pkg/app/.
           (should (equal (file-truename (blood-ts-project-root sub))
                          (file-truename (expand-file-name "pkg/app/" tmp))))
+          ;; An ordinary Blood source module named workspace.blood inside src/
+          ;; must not hijack root discovery away from pkg/app/package.blood.
+          (write-region "namespace app.workspace\npub fn init() {}\n" nil
+                        (expand-file-name "workspace.blood" sub))
+          (should (equal (file-truename (blood-ts-project-root sub))
+                         (file-truename (expand-file-name "pkg/app/" tmp))))
           (let ((proj (blood-ts-mode--project-try sub)))
             (should proj)
             (should (equal (file-truename (cdr proj))
@@ -292,8 +298,9 @@
             (should proj)
             (should (equal (file-truename (cdr proj))
                            (file-truename (expand-file-name "pkg/app/" tmp)))))
-          ;; When workspace.blood shares the exact .git root, defers to VC (nil).
-          (write-region "Workspace { members: [\"pkg/app\"] }\n" nil
+          ;; When a genuine Workspace manifest shares the exact .git root,
+          ;; project-root resolves to it and project-try defers to VC (nil).
+          (write-region "// Root workspace\nWorkspace { members: [\"pkg/app\"] }\n" nil
                         (expand-file-name "workspace.blood" tmp))
           (should (equal (file-truename (blood-ts-project-root sub))
                          (file-truename (file-name-as-directory tmp))))

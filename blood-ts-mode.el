@@ -588,13 +588,35 @@ NODE and the string token as PARENT on interior lines of a leaf string."
 
 ;;; Project detection and LSP helpers
 
+(defun blood-ts-mode--workspace-manifest-p (file)
+  "Return non-nil if FILE is a Blood `Workspace { ... }' manifest.
+Blood allows ordinary source modules named `workspace.blood' inside a
+package; only files whose first non-comment token starts a `Workspace'
+manifest define a workspace root."
+  (and (file-regular-p file)
+       (file-readable-p file)
+       (with-temp-buffer
+         (insert-file-contents file nil 0 4096)
+         (goto-char (point-min))
+         (while (or (looking-at "[ \t\r\n]+")
+                    (looking-at "//[^\n]*\n?")
+                    (looking-at "#![^\n]*\n?"))
+           (goto-char (match-end 0)))
+         (looking-at "Workspace[ \t\r\n]*{"))))
+
 (defun blood-ts-project-root (&optional dir)
   "Return the enclosing Blood workspace or package root for DIR, or nil.
-Prefers `workspace.blood' over `package.blood' so multi-package workspaces
-resolve to the workspace root."
+Prefers a genuine `Workspace { ... }' `workspace.blood' manifest over
+`package.blood' so multi-package workspaces resolve to the workspace root
+while ordinary source files named `workspace.blood' are ignored."
   (let ((start (or dir default-directory)))
-    (when-let* ((root (or (locate-dominating-file start "workspace.blood")
-                          (locate-dominating-file start "package.blood"))))
+    (when-let* ((root
+                 (or (locate-dominating-file
+                      start
+                      (lambda (d)
+                        (blood-ts-mode--workspace-manifest-p
+                         (expand-file-name "workspace.blood" d))))
+                     (locate-dominating-file start "package.blood"))))
       (file-name-as-directory (expand-file-name root)))))
 
 (defun blood-ts-mode--project-try (dir)
