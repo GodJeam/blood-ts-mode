@@ -192,16 +192,16 @@ For example, `(\"--db\" \"/path/to/store\")' or `(\"--frozen\")'."
   "Return the dotted Blood symbol at point, qualified with namespace if bare."
   (let* ((bounds (save-excursion
                    (let ((end (progn
-                                (skip-chars-forward "A-Za-z0-9_.")
+                                (skip-chars-forward "A-Za-z0-9_.#")
                                 (point)))
                          (beg (progn
-                                (skip-chars-backward "A-Za-z0-9_.")
+                                (skip-chars-backward "A-Za-z0-9_.#")
                                 (point))))
                      (when (< beg end) (cons beg end)))))
          (raw (and bounds
                    (string-trim
                     (buffer-substring-no-properties (car bounds) (cdr bounds))
-                    "\\." "\\."))))
+                    "[.#]+" "[.#]+"))))
     (when (and raw (not (string-empty-p raw)))
       (if (string-match-p "\\." raw)
           raw

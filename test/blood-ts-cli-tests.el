@@ -52,7 +52,13 @@
     (goto-char (point-min))
     (search-forward "Line.total")
     (backward-char 2)
-    (should (equal (blood-ts-cli--symbol-at-point) "Line.total"))))
+    (should (equal (blood-ts-cli--symbol-at-point) "Line.total")))
+  (blood-ts-test--with-buffer
+      "namespace demo\npub fn f() {\n    let d = std.r#test.TempDir.with_prefix(\"p\")\n}\n"
+    (search-forward "std.r#test.TempDir")
+    (backward-char 6)
+    (should (equal (blood-ts-cli--symbol-at-point)
+                   "std.r#test.TempDir.with_prefix"))))
 
 (ert-deftest blood-ts-cli-test-compilation-regexps ()
   "Compilation regexes match Blood arrows, test fails, and callers without dupes."
