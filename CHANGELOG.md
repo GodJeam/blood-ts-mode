@@ -5,6 +5,22 @@ All notable changes to `blood-ts-mode` will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and while Blood is in pre-alpha this project uses `0.x.y` releases.
 
+## [0.1.1] - 2026-12-23
+
+### Fixed
+- `blood-ts-mode.el`: added `blood-ts-mode--syntax-propertize` for `raw_string`
+  (`r#"..."#`) and `block_string` (`"""..."""`) tokens so `syntax-ppss`,
+  `show-paren-mode`, and `rainbow-delimiters-mode` stay synchronized across
+  odd internal quotes and trailing backslashes.
+- `blood-ts-mode.el`: qualified nested `fn_item` names inside `service`,
+  `layer`, `trait`, and `impl` blocks in `blood-ts-mode--defun-name` and Imenu
+  (e.g. `Greeter.greet`, `Greeter.Plain.greet`).
+- `blood-ts-cli.el`: preserved `r#` raw identifiers (such as
+  `std.r#test.TempDir`) in `blood-ts-cli--symbol-at-point`.
+
+### Changed
+- Added `Assisted-by:` attribution headers to source files for MELPA compliance.
+
 ## [0.1.0] - 2026-12-23
 
 Initial pre-alpha release, tested against Blood `v0.0.19` and
