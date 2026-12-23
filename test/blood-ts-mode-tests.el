@@ -41,6 +41,29 @@
     (comment-region (point-min) (point-max))
     (should (equal (buffer-string) "// let x = 1\n"))))
 
+(ert-deftest blood-ts-mode-test-syntax-propertize-raw-and-block-strings ()
+  "Raw and block strings with odd quotes or backslashes keep `syntax-ppss' synced."
+  (blood-ts-test--require-grammar)
+  (blood-ts-test--with-buffer
+      (concat
+       "pub fn f() -> u64 {\n"
+       "    let a = r#\"one \" quote\"#\n"
+       "    let b = r\"trailing\\\"\n"
+       "    let c = \"\"\"\n"
+       "    odd \" quote inside block\n"
+       "    \"\"\"\n"
+       "    1\n"
+       "}\n")
+    (goto-char (point-min))
+    (search-forward "let b")
+    (should-not (nth 3 (syntax-ppss)))
+    (search-forward "let c")
+    (should-not (nth 3 (syntax-ppss)))
+    (search-forward "odd ")
+    (should (nth 3 (syntax-ppss)))
+    (search-forward "    1")
+    (should-not (nth 3 (syntax-ppss)))))
+
 
 ;;; Font-lock
 
@@ -230,6 +253,8 @@
     (insert-file-contents (blood-ts-test--fixture "sample.blood"))
     (blood-ts-mode)
     (let ((index (funcall imenu-create-index-function)))
+      (should (assoc "Greeter.greet" (cdr (assoc "Fn" index))))
+      (should (assoc "Greeter.Plain.greet" (cdr (assoc "Fn" index))))
       (should (assoc "Line.total" (cdr (assoc "Fn" index))))
       (should (assoc "describe" (cdr (assoc "Fn" index))))
       (should (assoc "Line" (cdr (assoc "Struct" index))))

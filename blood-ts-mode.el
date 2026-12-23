@@ -59,10 +59,12 @@
 (require 'seq)
 
 (declare-function treesit-parser-create "treesit.c")
+(declare-function treesit-parser-root-node "treesit.c")
 (declare-function treesit-node-type "treesit.c")
 (declare-function treesit-node-text "treesit.c")
 (declare-function treesit-node-start "treesit.c")
 (declare-function treesit-node-end "treesit.c")
+(declare-function treesit-node-parent "treesit.c")
 (declare-function treesit-node-children "treesit.c")
 (declare-function treesit-node-field-name "treesit.c")
 (declare-function treesit-node-child-by-field-name "treesit.c")
@@ -187,6 +189,32 @@ Checks that Emacs's `libtree-sitter' supports the ABI required by
     (modify-syntax-entry ?_ "_" table)
     table)
   "Syntax table for `blood-ts-mode'.")
+
+(defun blood-ts-mode--syntax-propertize (beg end)
+  "Apply syntax properties to raw and block strings between BEG and END.
+Marks interior quotes and backslashes as punctuation and bounds each token
+with generic string fences so `syntax-ppss', `show-paren-mode', and
+`rainbow-delimiters-mode' stay synchronized across `r#\"...\"#' and
+`\"\"\"...\"\"\"' strings."
+  (when (treesit-parser-list)
+    (let* ((root (treesit-parser-root-node (car (treesit-parser-list))))
+           (nodes (treesit-query-capture
+                   root '([(raw_string) (block_string)] @str) beg end t)))
+      (dolist (node nodes)
+        (let ((s (treesit-node-start node))
+              (e (treesit-node-end node)))
+          (when (> (- e s) 1)
+            (let ((open (max s beg))
+                  (close (min e end)))
+              (when (< open close)
+                (put-text-property open close
+                                   'syntax-table (string-to-syntax "."))))
+            (when (and (>= s beg) (< s end))
+              (put-text-property s (1+ s)
+                                 'syntax-table (string-to-syntax "|")))
+            (when (and (> e beg) (<= e end))
+              (put-text-property (1- e) e
+                                 'syntax-table (string-to-syntax "|")))))))))
 
 
 ;;; Font-lock
@@ -489,6 +517,17 @@ NODE and the string token as PARENT on interior lines of a leaf string."
 (defun blood-ts-mode--defun-name (node)
   "Return the human-readable name of Blood definition NODE."
   (pcase (treesit-node-type node)
+    ("fn_item"
+     (when-let* ((own (blood-ts-mode--node-bare-path node)))
+       (let* ((parent (treesit-node-parent node))
+              (owner (and parent
+                          (member (treesit-node-type parent)
+                                  '("service_item" "layer_item"
+                                    "trait_item" "impl_item"))
+                          (blood-ts-mode--defun-name parent))))
+         (if (and owner (not (string-prefix-p (concat owner ".") own)))
+             (format "%s.%s" owner own)
+           own))))
     ("test_item"
      (when-let* ((name-node (treesit-node-child-by-field-name node "name")))
        (blood-ts-mode--unquote-string (treesit-node-text name-node t))))
@@ -644,6 +683,10 @@ all), returns a transient project rooted at the Blood manifest so Eglot and
   (if (treesit-ready-p 'blood t)
       (progn
         (treesit-parser-create 'blood)
+
+        ;; Syntax propertization for raw and block strings.
+        (setq-local syntax-propertize-function
+                    #'blood-ts-mode--syntax-propertize)
 
         ;; Font-lock.
         (setq-local treesit-font-lock-settings
