@@ -309,9 +309,9 @@
 
 (ert-deftest blood-ts-mode-test-dynamic-lsp-contact ()
   "Eglot contact helper dynamically reflects `blood-ts-mode-lsp-command'."
-  (let ((blood-ts-mode-lsp-command '("/opt/blood" "lsp" "--db" "/tmp/db")))
+  (let ((blood-ts-mode-lsp-command '("/opt/blood" "lsp" "--slot" "work")))
     (should (equal (blood-ts-mode--lsp-contact nil nil)
-                   '("/opt/blood" "lsp" "--db" "/tmp/db")))))
+                   '("/opt/blood" "lsp" "--slot" "work")))))
 
 (provide 'blood-ts-mode-tests)
 

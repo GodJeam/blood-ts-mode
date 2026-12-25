@@ -9,7 +9,7 @@ Tree-sitter major mode, Eglot LSP wiring, and toolchain workflow for the [Blood]
 
 | Component | Version / Revision |
 |---|---|
-| Blood toolchain | `v0.0.21` |
+| Blood toolchain | `v0.0.23` |
 | Tree-sitter grammar | [`anomalyco/tree-sitter-blood`](https://github.com/anomalyco/tree-sitter-blood) @ `53868306130c` (ABI 15) |
 | GNU Emacs | `29.1+` (tested on `30.2`, `libtree-sitter` ABI 15) |
 | External Elisp deps | **None** (uses built-in `treesit`, `eglot`, `project`, `compile`, `transient`) |
@@ -125,7 +125,7 @@ If you prefer not to run `blood lsp`, enable the CLI-backed Flymake checker (it 
 | `blood-ts-mode-grammar-revision` | `"main"` | Branch or tag used by `blood-ts-install-grammar` |
 | `blood-ts-mode-lsp-command` | `'("blood" "lsp")` | Command passed to Eglot |
 | `blood-ts-program` | `"blood"` | Path or name of the `blood` executable |
-| `blood-ts-default-args` | `nil` | Global flags prepended to every `blood` command (e.g. `'("--db" ...)`) |
+| `blood-ts-default-args` | `nil` | Global flags prepended to every `blood` command (e.g. `'("--slot" "work")`) |
 | `blood-ts-test-default-args` | `nil` | Extra flags appended to `blood test` invocations |
 | `blood-ts-save-some-buffers` | `t` | Prompt to save modified buffers before running CLI commands |
 
