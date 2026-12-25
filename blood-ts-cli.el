@@ -71,7 +71,7 @@
 
 (defcustom blood-ts-default-args nil
   "Global arguments prepended before every `blood' subcommand.
-For example, `(\"--db\" \"/path/to/store\")' or `(\"--frozen\")'."
+For example, `(\"--slot\" \"work\")' or `(\"--frozen\")'."
   :type '(repeat string)
   :group 'blood-ts-cli)
 
@@ -92,6 +92,9 @@ For example, `(\"--db\" \"/path/to/store\")' or `(\"--frozen\")'."
   '((blood-arrow
      "^[ \t]*-->[ \t]+\\([^:\n]+\\.blood\\):\\([0-9]+\\):\\([0-9]+\\)"
      1 2 3)
+    (blood-scalpel
+     "^[ \t]*╭╴\\([^:\n]+\\.blood\\):\\([0-9]+\\):\\([0-9]+\\)"
+     1 2 3)
     (blood-test-fail
      "fail .*(\\([^():\n]+\\.blood\\):\\([0-9]+\\))"
      1 2)
@@ -104,7 +107,7 @@ For example, `(\"--db\" \"/path/to/store\")' or `(\"--frozen\")'."
   "Error and location regexp alist for `blood-ts-compilation-mode'.")
 
 (defvar blood-ts-compilation-error-regexp-alist
-  '(blood-arrow blood-test-fail blood-caller blood-file-diag)
+  '(blood-arrow blood-scalpel blood-test-fail blood-caller blood-file-diag)
   "Error regexp symbols enabled in `blood-ts-compilation-mode'.")
 
 (defun blood-ts-compilation--colorize ()
@@ -228,11 +231,35 @@ For example, `(\"--db\" \"/path/to/store\")' or `(\"--frozen\")'."
                             t)))
       (blood-ts-mode--defun-name test-node))))
 
+(defconst blood-ts-cli--storeless-verbs '("guide" "new")
+  "Blood subcommands that do not open a workspace store.")
+
+(defun blood-ts-cli--default-args (verb)
+  "Return `blood-ts-default-args' filtered for Blood subcommand VERB.
+Store-scoped global flags (`--slot', `--db', `--store-branch', `--frozen')
+are omitted for subcommands in `blood-ts-cli--storeless-verbs'."
+  (if (not (member verb blood-ts-cli--storeless-verbs))
+      blood-ts-default-args
+    (let ((rest blood-ts-default-args)
+          kept)
+      (while rest
+        (let ((arg (pop rest)))
+          (cond
+           ((member arg '("--slot" "--db" "--store-branch"))
+            (pop rest))
+           ((or (equal arg "--frozen")
+                (string-prefix-p "--slot=" arg)
+                (string-prefix-p "--db=" arg)
+                (string-prefix-p "--store-branch=" arg)))
+           (t
+            (push arg kept)))))
+      (nreverse kept))))
+
 (defun blood-ts-cli--format-command (verb args)
   "Build a shell-escaped command string for `blood' VERB and ARGS."
   (mapconcat #'shell-quote-argument
              (append (list blood-ts-program)
-                     blood-ts-default-args
+                     (blood-ts-cli--default-args verb)
                      (list verb)
                      args)
              " "))
@@ -261,7 +288,7 @@ of (BUFFER STATUS) called when compilation finishes."
 Return a cons cell (EXIT-CODE . OUTPUT)."
   (blood-ts-cli--ensure-program)
   (let ((default-directory (or root (blood-ts-cli--project-root)))
-        (full-args (append blood-ts-default-args
+        (full-args (append (blood-ts-cli--default-args verb)
                            (list "--no-color" verb)
                            args)))
     (with-temp-buffer
@@ -560,7 +587,7 @@ managing the current buffer so it never races with `blood lsp'."
                :connection-type 'pipe
                :buffer (generate-new-buffer " *blood-ts-flymake*")
                :command (append (list blood-ts-program)
-                                blood-ts-default-args
+                                (blood-ts-cli--default-args "check")
                                 (list "--no-color" "check" rel))
                :sentinel
                (lambda (proc _event)

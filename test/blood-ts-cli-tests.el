@@ -16,6 +16,7 @@
 ;;; Code:
 
 (require 'ert)
+(require 'eieio)
 (require 'blood-ts-test-helper)
 (require 'blood-ts-cli)
 (require 'blood-ts-transient)
@@ -68,6 +69,7 @@
           "  --> main.blood:14:29\n"
           "   |\n"
           "14 | pub fn bad(x: u64) -> str { x }\n"
+          "   ╭╴lint.blood:82:5 ╶─────────── unused_local\n"
           "  fail cases=1: blood failure: assert failed in sample:t#abc (sample.blood:66)\n"
           "callers of sample.describe (2 direct):\n"
           "  sample.main  sample.blood:55\n"
@@ -93,6 +95,7 @@
         ;; Exactly one hit for main.blood:14:29 (no double hit with `at ...').
         (should (equal hits
                        '(("main.blood" 14 29)
+                         ("lint.blood" 82 5)
                          ("sample.blood" 66 nil)
                          ("sample.blood" 55 nil)
                          ("sample.blood" 64 nil))))))))
@@ -126,10 +129,25 @@
       (should called)
       (should (null reported)))))
 
+(ert-deftest blood-ts-cli-test-storeless-default-args ()
+  "Store-scoped global flags are stripped only for storeless verbs."
+  (let ((blood-ts-default-args
+         '("--slot" "work" "--slot=alt" "--db" "/tmp/s" "--db=/tmp/s2"
+           "--store-branch" "feat" "--store-branch=dev" "--frozen"
+           "--all-errors")))
+    (should (equal (blood-ts-cli--default-args "check")
+                   blood-ts-default-args))
+    (should (equal (blood-ts-cli--default-args "guide")
+                   '("--all-errors")))
+    (should (equal (blood-ts-cli--default-args "new")
+                   '("--all-errors")))))
+
 (ert-deftest blood-ts-cli-test-guide-topics-and-transient ()
-  "Transient prefix is defined and `blood guide list' parses topics when available."
+  "Transient prefix is defined with exclusive flags and `blood guide list' parses."
   (should (commandp 'blood-ts-transient))
-  (should (get 'blood-ts-transient 'transient--prefix))
+  (let ((prefix (get 'blood-ts-transient 'transient--prefix)))
+    (should prefix)
+    (should (member '("--release" "--dev") (oref prefix incompatible))))
   (when (executable-find blood-ts-program)
     (let ((topics (blood-ts-cli--guide-topics)))
       (should (assoc "std" topics))
