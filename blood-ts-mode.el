@@ -6,7 +6,7 @@
 ;; Assisted-by: Antigravity:Gemini
 ;; Maintainer: GodJeam <giuliomapelli2004@gmail.com>
 ;; Created: 2026-12-22
-;; Version: 0.1.1
+;; Version: 0.1.2
 ;; Package-Requires: ((emacs "29.1"))
 ;; Keywords: languages blood tree-sitter
 ;; URL: https://github.com/GodJeam/blood-ts-mode

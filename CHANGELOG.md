@@ -5,6 +5,27 @@ All notable changes to `blood-ts-mode` will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and while Blood is in pre-alpha this project uses `0.x.y` releases.
 
+## [0.1.2] - 2026-12-25
+
+Tested against Blood `v0.0.23` and `anomalyco/tree-sitter-blood` (`53868306130c`).
+
+### Fixed
+- `blood-ts-mode.el`: require a `Workspace { ... }` manifest header in
+  `workspace.blood` during root detection so ordinary `workspace.blood` source
+  modules are not mistaken for workspace manifests.
+- `blood-ts-transient.el`: mark `--release` and `--dev` as mutually
+  `:incompatible` in `blood-ts-transient`, matching Blood `v0.0.23`'s
+  exclusive build mode validation.
+- `blood-ts-cli.el`: filter store-only global flags (`--slot`, `--db`,
+  `--store-branch`, `--frozen`) out of `blood-ts-default-args` for storeless
+  subcommands (`guide`, `new`), which reject them in Blood `v0.0.23`.
+- `blood-ts-cli.el`: recognize Blood `v0.0.23` Scalpel TTY diagnostic headers
+  (`╭╴file.blood:line:col`) in `blood-ts-compilation-mode`.
+
+### Changed
+- Updated `blood-ts-default-args` examples and tests from deprecated `--db` to
+  `--slot`, and updated `README.md` compatibility metadata to Blood `v0.0.23`.
+
 ## [0.1.1] - 2026-12-23
 
 ### Fixed
