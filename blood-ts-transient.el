@@ -107,6 +107,7 @@
 ;;;###autoload (autoload 'blood-ts-transient "blood-ts-transient" nil t)
 (transient-define-prefix blood-ts-transient ()
   "Command dispatcher for the Blood toolchain."
+  :incompatible '(("--release" "--dev"))
   ["Flags"
    ("-r" "Release (-O3)" "--release")
    ("-d" "Dev (-O0)" "--dev")
