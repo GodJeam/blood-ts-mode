@@ -236,8 +236,9 @@ For example, `(\"--slot\" \"work\")' or `(\"--frozen\")'."
 
 (defun blood-ts-cli--default-args (verb)
   "Return `blood-ts-default-args' filtered for Blood subcommand VERB.
-Store-scoped global flags (`--slot', `--db', `--store-branch', `--frozen')
-are omitted for subcommands in `blood-ts-cli--storeless-verbs'."
+Store-scoped global flags (`--slot', `--db', `--store-branch', `--frozen',
+`--read-only-store') are omitted for subcommands in
+`blood-ts-cli--storeless-verbs'."
   (if (not (member verb blood-ts-cli--storeless-verbs))
       blood-ts-default-args
     (let ((rest blood-ts-default-args)
@@ -247,7 +248,7 @@ are omitted for subcommands in `blood-ts-cli--storeless-verbs'."
           (cond
            ((member arg '("--slot" "--db" "--store-branch"))
             (pop rest))
-           ((or (equal arg "--frozen")
+           ((or (member arg '("--frozen" "--read-only-store"))
                 (string-prefix-p "--slot=" arg)
                 (string-prefix-p "--db=" arg)
                 (string-prefix-p "--store-branch=" arg)))

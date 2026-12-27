@@ -134,7 +134,7 @@
   (let ((blood-ts-default-args
          '("--slot" "work" "--slot=alt" "--db" "/tmp/s" "--db=/tmp/s2"
            "--store-branch" "feat" "--store-branch=dev" "--frozen"
-           "--all-errors")))
+           "--read-only-store" "--all-errors")))
     (should (equal (blood-ts-cli--default-args "check")
                    blood-ts-default-args))
     (should (equal (blood-ts-cli--default-args "guide")
