@@ -90,9 +90,9 @@
   (blood-ts-lint nil (blood-ts-transient--args '("--frozen"))))
 
 (defun blood-ts-transient-lint-fix ()
-  "Run `blood-ts-lint-fix' with active transient flags."
+  "Run `blood-ts-lint-fix' from the Blood transient menu."
   (interactive)
-  (blood-ts-lint-fix (blood-ts-transient--args '("--frozen"))))
+  (blood-ts-lint-fix))
 
 (defun blood-ts-transient-build ()
   "Run `blood-ts-build' with active transient flags."
@@ -113,7 +113,7 @@
    ("-d" "Dev (-O0)" "--dev")
    ("-v" "VM test engine" "--engine=vm")
    ("-o" "Show test output" "--show-output")
-   ("-f" "Frozen store" "--frozen")
+   ("-f" "Frozen (locked+offline)" "--frozen")
    ("-a" "All reaching tests" "--all-reaching")
    ("-x" "Fail fast" "--fail-fast")]
   [["Test"
